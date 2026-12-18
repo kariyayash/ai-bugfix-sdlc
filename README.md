@@ -13,6 +13,7 @@ When a bug ticket is submitted, the system:
 ## AI SDLC Artifacts Included
 - [`docs/01-prd.md`](./docs/01-prd.md) — Product Requirements Document
 - [`docs/02-architecture.md`](./docs/02-architecture.md) — System Architecture & API Contract
+- [`docs/03-interview-and-brushup-guide.md`](./docs/03-interview-and-brushup-guide.md) — Interview Pitch, File Map, PHP→Node Mapping & Demo Script
 - [`AGENTS.md`](./AGENTS.md) — Engineering Guardrails for AI Coding Agents
 - [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) — Automated CI (Typecheck + Tests)
 
