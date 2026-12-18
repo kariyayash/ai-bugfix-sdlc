@@ -1,0 +1,40 @@
+name: AI SDLC CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify sandbox-app
+        working-directory: sandbox-app
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: Verify server
+        working-directory: server
+        run: |
+          npm ci
+          npx prisma generate
+          npm run typecheck
+          npm test
+
+      - name: Verify client
+        working-directory: client
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+

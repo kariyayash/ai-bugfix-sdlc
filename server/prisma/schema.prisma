@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Priority {
+  URGENT
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum TicketStatus {
+  OPEN
+  TRIAGED
+  FIX_READY
+  TESTS_FAILED
+  DEPLOYED
+  REJECTED
+}
+
+model Ticket {
+  id           Int             @id @default(autoincrement())
+  title        String          @db.VarChar(200)
+  description  String          @db.Text
+  targetModule String          @db.VarChar(50)
+  priority     Priority        @default(MEDIUM)
+  status       TicketStatus    @default(TRIAGED)
+  triageReason String          @db.VarChar(500)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  runs         PipelineRun[]
+  deployments  DeploymentLog[]
+
+  @@index([status, priority])
+}
+
+model PipelineRun {
+  id          Int      @id @default(autoincrement())
+  ticketId    Int
+  provider    String   @db.VarChar(30)
+  targetFile  String   @db.VarChar(150)
+  summary     String   @db.VarChar(500)
+  diffText    String   @db.LongText
+  patchedCode String   @db.LongText
+  testCode    String   @db.LongText
+  testsPassed Boolean
+  testOutput  String   @db.LongText
+  durationMs  Int
+  createdAt   DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
+model DeploymentLog {
+  id         Int      @id @default(autoincrement())
+  ticketId   Int
+  approvedBy String   @db.VarChar(100)
+  notes      String?  @db.VarChar(500)
+  deployedAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
